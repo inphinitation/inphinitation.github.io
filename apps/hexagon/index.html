@@ -2,35 +2,187 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
+<meta name="theme-color" content="#19161f">
 <title>Install hexagon</title>
 <link rel="apple-touch-icon" href="icon.png">
+<link rel="icon" href="icon.png">
 <style>
-  :root { color-scheme: dark; --bg: #19161f; --card: #26222e; --text: #f1edf6; --muted: #a69fb3; --honey: #f2b53a; }
+  :root {
+    color-scheme: dark;
+    --bg: #19161f; --card: #221e2a; --raise: #2c2736; --line: #3a3446;
+    --text: #f1edf6; --muted: #a69fb3; --faint: #7d7689;
+    --honey: #f2b53a; --honey-soft: rgba(242, 181, 58, 0.14); --on-honey: #1b1610;
+  }
   * { box-sizing: border-box; }
-  body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: var(--bg); color: var(--text);
-         font: 16px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; padding: 24px 16px; }
-  main { width: 100%; max-width: 380px; background: var(--card); border-radius: 20px; padding: 28px 24px; text-align: center; }
-  img { width: 88px; height: 88px; border-radius: 20px; }
-  h1 { margin: 14px 0 2px; font-size: 1.5rem; }
-  .version { margin: 0 0 22px; color: var(--muted); font-size: 0.9rem; }
-  .install { display: block; padding: 13px; border-radius: 12px; background: var(--honey); color: #1b1610;
-             font-weight: 600; text-decoration: none; }
-  .note { margin: 18px 0 0; color: var(--muted); font-size: 0.85rem; text-align: left; }
-  .note p { margin: 0 0 8px; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; min-height: 100vh; background: var(--bg); color: var(--text);
+    font: 16px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    padding: max(28px, env(safe-area-inset-top)) 16px max(32px, env(safe-area-inset-bottom));
+    background-image: radial-gradient(60rem 30rem at 50% -10rem, rgba(242, 181, 58, 0.10), transparent 70%);
+  }
+  main { max-width: 440px; margin: 0 auto; display: grid; gap: 16px; }
+  .card { background: var(--card); border-radius: 22px; padding: 24px 22px; box-shadow: inset 0 0 0 1px var(--line); }
+  .hero { text-align: center; padding-top: 30px; }
+  .hero img { width: 96px; height: 96px; border-radius: 22px; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45); }
+  h1 { margin: 14px 0 0; font-size: 1.7rem; letter-spacing: -0.01em; }
+  .tagline { margin: 2px 0 0; color: var(--muted); }
+  .version { display: inline-block; margin: 14px 0 20px; padding: 3px 11px; border-radius: 999px;
+             background: var(--honey-soft); color: var(--honey); font-size: 0.85rem; font-weight: 600;
+             font-variant-numeric: tabular-nums; }
+  .install { display: block; padding: 15px; border-radius: 14px; background: var(--honey); color: var(--on-honey);
+             font-size: 1.05rem; font-weight: 700; text-decoration: none; transition: transform 0.1s; }
+  .install:active { transform: scale(0.98); }
+  .sub { margin: 12px 0 0; color: var(--faint); font-size: 0.85rem; }
+  .elsewhere { display: none; margin: 16px 0 0; padding: 12px 14px; border-radius: 12px; background: var(--raise);
+               color: var(--muted); font-size: 0.9rem; text-align: left; }
+  html.not-ios .elsewhere { display: block; }
+  h2 { margin: 0 0 12px; font-size: 1.05rem; }
+  ol.steps { margin: 0; padding: 0; list-style: none; counter-reset: step; display: grid; gap: 12px; }
+  ol.steps li { counter-increment: step; position: relative; padding-left: 40px; color: var(--muted); font-size: 0.93rem; }
+  ol.steps li::before {
+    content: counter(step); position: absolute; left: 0; top: 0; width: 26px; height: 29px;
+    display: grid; place-items: center; background: var(--honey); color: var(--on-honey);
+    clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+    font-size: 0.8rem; font-weight: 800;
+  }
+  ol.steps b { color: var(--text); font-weight: 600; }
+  details { color: var(--muted); font-size: 0.9rem; }
+  details + details { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); }
+  summary { cursor: pointer; color: var(--text); font-weight: 600; list-style: none; display: flex; justify-content: space-between; }
+  summary::-webkit-details-marker { display: none; }
+  summary::after { content: "+"; color: var(--faint); font-weight: 400; }
+  details[open] summary::after { content: "−"; }
+  details p { margin: 8px 0 0; }
+  .release { padding: 14px 0; border-top: 1px solid var(--line); }
+  .release:first-of-type { border-top: 0; padding-top: 0; }
+  .release-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+  .release-head strong { font-variant-numeric: tabular-nums; }
+  .release-head .badge { margin-left: 8px; padding: 1px 8px; border-radius: 999px; background: var(--honey);
+                         color: var(--on-honey); font-size: 0.72rem; font-weight: 700; vertical-align: 1px; }
+  .release-head time { color: var(--faint); font-size: 0.85rem; white-space: nowrap; }
+  .release ul { margin: 6px 0 0; padding-left: 18px; color: var(--muted); font-size: 0.92rem; }
+  .release li + li { margin-top: 4px; }
+  .more-releases { display: block; width: 100%; margin-top: 8px; padding: 10px; border: 0; border-radius: 12px;
+                   background: var(--raise); color: var(--text); font: inherit; font-size: 0.9rem; cursor: pointer; }
+  .muted { color: var(--faint); font-size: 0.9rem; margin: 0; }
+  footer { text-align: center; color: var(--faint); font-size: 0.8rem; }
 </style>
 </head>
 <body>
 <main>
-  <img src="icon.png" alt="">
-  <h1>hexagon</h1>
-  <p class="version">Version 0.1.0 (build 56)</p>
-  <a class="install" href="itms-services://?action=download-manifest&amp;url=https://inphinitation.github.io/apps/hexagon/manifest.plist">Install</a>
-  <div class="note">
-    <p>Open this page in Safari on the iPhone or iPad, tap <b>Install</b>, then confirm. The app appears on the home screen as it downloads.</p>
-    <p>This is a development build: it installs only on devices registered in its provisioning profile. On iOS 16 and later, turn on Developer Mode (Settings › Privacy &amp; Security) before opening it.</p>
-  </div>
+  <section class="card hero">
+    <img src="icon.png" alt="" width="96" height="96">
+    <h1>hexagon</h1>
+    <p class="tagline">Art from boorus and more, on your iPhone.</p>
+    <span class="version" id="version">Version 0.1.0 (build 57)</span>
+    <a class="install" id="install" href="itms-services://?action=download-manifest&amp;url=https://inphinitation.github.io/apps/hexagon/manifest.plist">Install</a>
+    <p class="sub">Already installed? This updates it and keeps your collections and settings.</p>
+    <p class="elsewhere">Open this page in <b>Safari on your iPhone or iPad</b> to install. The button only works there.</p>
+  </section>
+
+  <section class="card">
+    <h2>How to install</h2>
+    <ol class="steps">
+      <li><b>Tap Install</b> above, then <b>Install</b> again when iOS asks. The app appears on your home screen while it downloads.</li>
+      <li>The first time: turn on <b>Developer Mode</b> in Settings › Privacy &amp; Security, and restart when asked (iOS 16 and later).</li>
+      <li><b>Open hexagon.</b> It tells you when a newer build is out, with a button back to this page.</li>
+    </ol>
+  </section>
+
+  <section class="card" id="changes">
+    <h2>What's new</h2>
+    <div id="releases"><p class="muted">Loading the change log…</p></div>
+  </section>
+
+  <section class="card">
+    <h2>Questions</h2>
+    <details>
+      <summary>"Unable to install" or nothing happens</summary>
+      <p>This is a development build: it only installs on devices registered for it. If yours is new, its UDID has to be added and the app rebuilt first.</p>
+    </details>
+    <details>
+      <summary>The app won't open after installing</summary>
+      <p>Turn on Developer Mode (Settings › Privacy &amp; Security › Developer Mode), restart, and confirm when iOS asks.</p>
+    </details>
+    <details>
+      <summary>Does updating keep my data?</summary>
+      <p>Yes. Installing a new build over the old one keeps collections, saved searches and settings. For extra safety, make a backup first in Settings › Backup.</p>
+    </details>
+  </section>
+
+  <footer>hexagon is a personal project. Builds expire with their provisioning profile.</footer>
 </main>
+<script>
+(function () {
+  var ua = navigator.userAgent;
+  var ios = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  if (!ios) document.documentElement.classList.add("not-ios");
+
+  var list = document.getElementById("releases");
+  var SHOWN = 3;
+
+  function el(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text != null) e.textContent = text;
+    return e;
+  }
+
+  function formatDate(iso) {
+    var d = new Date(iso + "T12:00:00Z");
+    if (isNaN(d)) return iso;
+    return d.toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" });
+  }
+
+  function release(r, latest) {
+    var box = el("article", "release");
+    var head = el("div", "release-head");
+    var title = el("strong", null, "Build " + r.build);
+    if (r.build === latest) title.appendChild(el("span", "badge", "Latest"));
+    head.appendChild(title);
+    if (r.date) {
+      var t = el("time", null, formatDate(r.date));
+      t.setAttribute("datetime", r.date);
+      head.appendChild(t);
+    }
+    box.appendChild(head);
+    if (r.changes && r.changes.length) {
+      var ul = el("ul");
+      r.changes.forEach(function (c) { ul.appendChild(el("li", null, c)); });
+      box.appendChild(ul);
+    }
+    return box;
+  }
+
+  fetch("releases.json", { cache: "no-cache" })
+    .then(function (res) { if (!res.ok) throw new Error(res.status); return res.json(); })
+    .then(function (data) {
+      var releases = (data.releases || []).slice().sort(function (a, b) { return b.build - a.build; });
+      list.textContent = "";
+      if (!releases.length) { list.appendChild(el("p", "muted", "No changes listed yet.")); return; }
+      var latest = releases[0];
+      document.getElementById("version").textContent =
+        "Version " + (latest.version || "0.1.0") + " (build " + latest.build + ")";
+      var hidden = [];
+      releases.forEach(function (r, i) {
+        var node = release(r, latest.build);
+        if (i >= SHOWN) { node.hidden = true; hidden.push(node); }
+        list.appendChild(node);
+      });
+      if (hidden.length) {
+        var more = el("button", "more-releases", "Show " + hidden.length + " older build" + (hidden.length > 1 ? "s" : ""));
+        more.onclick = function () { hidden.forEach(function (n) { n.hidden = false; }); more.remove(); };
+        list.appendChild(more);
+      }
+    })
+    .catch(function () {
+      list.textContent = "";
+      list.appendChild(el("p", "muted", "The change log couldn't be loaded."));
+    });
+})();
+</script>
 </body>
 </html>

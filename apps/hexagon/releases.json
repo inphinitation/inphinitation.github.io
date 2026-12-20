@@ -1,0 +1,63 @@
+{
+  "app": "hexagon",
+  "installUrl": "https://inphinitation.github.io/apps/hexagon/",
+  "releases": [
+    {
+      "build": 57,
+      "version": "0.1.0",
+      "date": "2026-12-20",
+      "changes": [
+        "hexagon now tells you when a new build is out, with a button to this page. Settings › About and updates shows your build.",
+        "New look on desktop: settings in two panes, a sidebar with names, and a calmer viewer with a More menu.",
+        "Sort and filter controls, and a setup screen the first time you open the app.",
+        "Undo, a right-click menu, and selecting several posts at once.",
+        "Back up and restore your collections, saved searches and settings (Settings › Backup).",
+        "Each collection has a Keep pictures switch.",
+        "The image check can be turned off, and tagging saved posts is its own switch."
+      ]
+    },
+    {
+      "build": 56,
+      "version": "0.1.0",
+      "date": "2026-12-19",
+      "changes": [
+        "Asks iOS for more memory on devices that allow it.",
+        "Installs on the newly added device."
+      ]
+    },
+    {
+      "build": 55,
+      "version": "0.1.0",
+      "date": "2026-12-19",
+      "changes": [
+        "Fewer crashes from running out of memory: only one model is in memory at a time, pictures are prepared in small batches, and models are let go when the app goes to the background."
+      ]
+    },
+    {
+      "build": 54,
+      "version": "0.1.0",
+      "date": "2026-12-14",
+      "changes": [
+        "Civitai searches work again, and remember the tags they've learned between launches.",
+        "FurAffinity says clearly when its Cloudflare check blocks searching."
+      ]
+    },
+    {
+      "build": 53,
+      "version": "0.1.0",
+      "date": "2026-12-14",
+      "changes": [
+        "Page through every page of multi-page Pixiv works.",
+        "More by the artist on Pixiv, Civitai and FurAffinity."
+      ]
+    },
+    {
+      "build": 52,
+      "version": "0.1.0",
+      "date": "2026-12-03",
+      "changes": [
+        "Safe mode: shake the device to turn the image check, taste and censor off until you restart."
+      ]
+    }
+  ]
+}
